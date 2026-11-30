@@ -13,6 +13,8 @@ import javax.imageio.ImageIO;
 
 import progetto.model.Item;
 
+import javax.swing.ImageIcon;
+
 //tutte le risorse grafiche del gioco
 
 public final class Assets {
@@ -72,7 +74,8 @@ public final class Assets {
     public static final BufferedImage INFINITY_EDGE;
     public static final BufferedImage BUFF;
     public static final BufferedImage DEBUFF;
-    
+    public static final ImageIcon NORMAL_ATTACK;
+
     // FONT
     public static final Font PIXEL_FONT;
 
@@ -156,6 +159,8 @@ public final class Assets {
             WOOD_SIGN =  MEDIEVAL_WOOD.getSubimage(224, 34, 32, 30);
             WOOD_CROSS = MEDIEVAL_WOOD.getSubimage(80, 32, 16, 16);
             BIG_WOOD_SIGN = MEDIEVAL_WOOD.getSubimage(0, 0, 76, 94);
+            
+            NORMAL_ATTACK = loadGif("/Effect_Impact_1.gif");
 
             // CARICAMENTO FONT
             PIXEL_FONT = loadFont("/PixelPurl.ttf");
@@ -202,5 +207,15 @@ public final class Assets {
             throw new IOException("Formato font non valido: " + path, e);
 
         }
+    }
+    
+    private static ImageIcon loadGif(String path) throws IOException {
+        URL url = Assets.class.getResource(path);
+
+        if (url == null) {
+            throw new IOException("Risorsa non trovata: " + path);
+        }
+
+        return new ImageIcon(url);
     }
 }

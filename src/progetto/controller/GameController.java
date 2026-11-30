@@ -6,6 +6,7 @@ import javax.swing.Timer;
 
 import progetto.model.Battle;
 import progetto.model.CastleGate;
+import progetto.model.Castle;
 import progetto.model.Enemy;
 import progetto.model.GameWorld;
 import progetto.model.Player;
@@ -78,7 +79,7 @@ public class GameController {
         	onMenu();
         }
         
-        // se c'è un nemico a portata, la view mostra il suggerimento e con E si combatte
+        // se c'è un oggetto a portata, la view mostra il suggerimento e con E si interagisce
         Object near = this.world.findEnemyInRange(this.player);
         this.mapPanel.setFightHint(near != null);
         if(near == null) return;
@@ -89,7 +90,8 @@ public class GameController {
         } else if(this.keys.ePressed && near instanceof Shop) {
         	this.keys.ePressed = false;
             openShop((Shop)near);
-        } else if(this.keys.ePressed && near instanceof CastleGate && ((CastleGate)near).isOpen()) {
+        } else if(this.keys.ePressed && near instanceof CastleGate /*&& ((CastleGate)near).isOpen()*/) {
+        	System.out.println("ezeze");
         	this.keys.ePressed = false;
         	enterCastle((CastleGate)near);
         }
@@ -97,7 +99,8 @@ public class GameController {
     }
     private void enterCastle(CastleGate gate) {
     	this.onMap = false;
-    	//CastlePanel castlePanel = new CastlePanel(this.keys, );
+    	CastlePanel castlePanel = new CastlePanel(this.keys, new Castle(this.world.getTileSize(), player, 0, 0, null), player);
+    	this.frame.showPanel(castlePanel);
     }
 
     private void openShop(Shop shop) {

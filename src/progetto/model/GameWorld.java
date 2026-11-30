@@ -118,7 +118,10 @@ public class GameWorld extends Map {
         	removeEnemyCount(enemy);
         } else {
         	this.aliveBosses--;
-        	if(this.aliveBosses == 0) this.gate.openGate();
+        	if(this.aliveBosses == 0) {
+        		this.gate.openGate();
+        		this.putObject(8, this.gate);
+        	}
         }
     }
     

@@ -28,13 +28,20 @@ public class CastlePanel extends JPanel {
         // permette al pannello di ricevere l'input da tastiera
         this.setFocusable(true);
         this.addKeyListener(keys);
-
         this.castle = castle;
         this.player = player;
     }
+	
+	@Override
 	public void paintComponent(Graphics g) {
 		super.paintComponent(g);
         Graphics2D g2 = (Graphics2D) g;
+        drawTiles(g2);
+        
+        // disegno gli oggetti
+        for (WorldObject object : this.castle.getObjects()) {
+            drawObject(g2, object);
+        }
 	}
 	
 	private void drawBoss() {
@@ -46,24 +53,23 @@ public class CastlePanel extends JPanel {
         for (int x = 0; x < this.castle.getColumns(); x++) {
             for (int y = 0; y < this.castle.getRows(); y++) {
                 //if (this.world.isGrassTile(x, y)) g2.drawImage(Assets.GRASS_TILE, screenX, screenY, tileSize, tileSize, null);
+            	g2.drawImage(Assets.GRASS_TILE, x * tileSize, y * tileSize, tileSize, tileSize, null);
             }
         }
     }
-	private void drawObject(Graphics2D g2, WorldObject o, int cx, int cy) {
-        int screenX = o.getX() - this.player.getX() + cx;
-        int screenY = o.getY() - this.player.getY() + cy;
+	private void drawObject(Graphics2D g2, WorldObject o) {
         
         // disegno gli oggetti nella mappa
         if (o instanceof Wall) {
         	if (o.getX() == 0 || o.getX() == 50 * 49)
-        		g2.drawImage(Assets.CASTLE_HEAD, screenX, screenY, o.getWidth(), o.getHeight(), null);
+        		g2.drawImage(Assets.CASTLE_HEAD,  o.getX(), o.getY(), o.getWidth(), o.getHeight(), null);
         	else if (o.getY() == 50 * 49)
-        		g2.drawImage(Assets.CASTLE_ROOF, screenX, screenY, o.getWidth() + 40, o.getHeight(), null);
+        		g2.drawImage(Assets.CASTLE_ROOF,  o.getX(), o.getY(), o.getWidth() + 40, o.getHeight(), null);
         	else
-        		g2.drawImage(Assets.CASTLE_WALL, screenX, screenY - 56, o.getWidth(), o.getHeight() + 62, null);
+        		g2.drawImage(Assets.CASTLE_WALL,  o.getX(), o.getY(), o.getWidth(), o.getHeight() + 62, null);
     		
         } else if(o instanceof CastleGate) {
-        	g2.drawImage(Assets.CASTLE_GATE_SHADOW, screenX, screenY - 6, o.getWidth(), o.getHeight() + 12, null);
+        	g2.drawImage(Assets.CASTLE_GATE_SHADOW,  o.getX(), o.getY(), o.getWidth(), o.getHeight() + 12, null);
         	//if(this.world.getGate().isOpen()) g2.drawImage(Assets.CASTLE_OPENED_GATE, screenX - 6, screenY - 6, o.getWidth() + 6, o.getHeight() + 12, null);
         	//else g2.drawImage(Assets.CASTLE_GATE, screenX - 6, screenY - 6, o.getWidth() + 12, o.getHeight() + 12, null);
         }

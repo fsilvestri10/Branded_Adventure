@@ -49,6 +49,8 @@ public abstract class Map {
                 found = (Enemy) object;
             } else if(object instanceof Shop && ((Shop) object).getInteractRange().intersects(player.getHitbox())) {
             	found = (Shop) object;
+            } else if(object instanceof CastleGate && ((CastleGate) object).getInteractRange().intersects(player.getHitbox())) {
+            	found = (CastleGate) object;
             }
         }
         return found;

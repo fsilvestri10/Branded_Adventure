@@ -11,16 +11,16 @@ import java.util.function.IntConsumer;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JPanel;
-import javax.swing.JLabel;
+import javax.swing.Timer;
 
 import progetto.model.Battle;
 import progetto.model.Enemy;
 import progetto.model.Player;
 
 /**
- * la schermata di combattimento.
- * Mostra lo stato della battaglia (HP, messaggio) leggendolo dal model; quando l'utente
- * preme un pulsante avvisa il controller tramite i callback, senza decidere nulla.
+- la schermata di combattimento.
+- Mostra lo stato della battaglia (HP, messaggio) leggendolo dal model; quando l'utente
+- preme un pulsante avvisa il controller tramite i callback, senza decidere nulla.
  */
 public class FightPanel extends JPanel {
 
@@ -37,6 +37,11 @@ public class FightPanel extends JPanel {
 
     private Runnable onAttack;
     private IntConsumer onSkill;
+
+    // campi per la gestione della GIF di attacco
+    private Image currentEffect = null;
+    private boolean effectOnEnemy = true;
+    private Timer animationTimer;
 
     public FightPanel(Battle battle) {
         this.battle = battle;
@@ -77,6 +82,32 @@ public class FightPanel extends JPanel {
         this.onSkill = onSkill;
     }
 
+    // Avvia la GIF di attacco sul bersaglio e avvisa il controller al termine
+    public void playAttackAnimation(boolean onEnemy, int durationMs, Runnable onFinished) {
+        if (animationTimer != null && animationTimer.isRunning()) {
+            animationTimer.stop();
+        }
+
+        this.effectOnEnemy = onEnemy;
+        this.currentEffect = Assets.NORMAL_ATTACK.getImage();
+        this.currentEffect.flush();
+        repaint();
+
+        animationTimer = new Timer(durationMs, e -> {
+            this.currentEffect = null;
+            repaint();
+            if (onFinished != null) {
+                onFinished.run();
+            }
+        });
+        animationTimer.setRepeats(false);
+        animationTimer.start();
+    }
+
+    public void refresh() {
+        repaint();
+    }
+
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
@@ -95,6 +126,15 @@ public class FightPanel extends JPanel {
         drawPlayerBattle(g2, w, h);
         drawEnemyBattle(g2, w, h);
         drawCombatMessage(g2, w, h);
+
+        // disegno la GIF di attacco sopra il bersaglio se attiva
+        if (currentEffect != null) {
+            if (effectOnEnemy) {
+                g2.drawImage(currentEffect, w / 2 - w / 6, h / 4, w / 3, h / 2, this);
+            } else {
+                g2.drawImage(currentEffect, 0, h - h / 5, h / 5, h / 5, this);
+            }
+        }
 
         // tasti "Skill" e "Attack"
         setButton(attack, w - w / 5, h - h / 5, w / 5, h / 5);

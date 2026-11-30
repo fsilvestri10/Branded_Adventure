@@ -63,10 +63,10 @@ public class MapPanel extends JPanel {
         
         if (this.player.getX() > 2000)
         	cx = getWidth() - (2500 - this.player.getX());
-        if (this.player.getY() > 2125)
+        if (this.player.getY() > 2115)
         	cy = getHeight() - (2500 - this.player.getY());
         else if(this.player.getY() < 775)
-        	cy = getHeight() - (1170 - this.player.getY());
+        	cy = getHeight() - (1160 - this.player.getY());
         // disegno il mondo
         drawTiles(g2, cx, cy);
         
@@ -185,7 +185,7 @@ public class MapPanel extends JPanel {
 
         if (this.fightHint) {
             g2.setColor(Color.BLACK);
-            g2.drawString("E per combattere", cx + 18, cy);
+            g2.drawString("E per interagire", cx - 25, cy + 60);
         }
         g2.setFont(new Font("Britannic Bold", Font.BOLD, 15));
         g2.drawString("[ LV. " + this.player.getLevel() + " ]", cx - 3, cy - 7);
@@ -205,7 +205,8 @@ public class MapPanel extends JPanel {
         g2.drawString(this.player.getEquipment(0).getName(), 30, 680);
         
         // ARMATURA
-        g2.drawImage(Assets.itemImage(this.player.getEquipment(1)), 0, 695, 30, 30, null);        g2.drawString(this.player.getEquipment(1).getName(), 30, 720);
+        g2.drawImage(Assets.itemImage(this.player.getEquipment(1)), 0, 695, 30, 30, null);        
+        g2.drawString(this.player.getEquipment(1).getName(), 30, 720);
     }
     private Sprite spriteOf(Enemy enemy) {
         return this.enemySprites.computeIfAbsent(enemy, k -> new Sprite(Assets.ENEMY));

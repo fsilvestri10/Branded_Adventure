@@ -4,8 +4,8 @@ import java.util.ArrayList;
 
 // modello del castello dove si trova il boss finale
 public class Castle extends Map{
-	private static final int COLUMNS = 10;
-    private static final int ROWS = 10;
+	private static final int COLUMNS = 20;
+    private static final int ROWS = 16;
 
     public Castle(int tileSize, Player player, int mapX, int mapY, ArrayList<WorldObject> objectHitbox) {
     	super(tileSize, player, COLUMNS, ROWS);
@@ -24,5 +24,4 @@ public class Castle extends Map{
             }
         }
     }
-    
 }
