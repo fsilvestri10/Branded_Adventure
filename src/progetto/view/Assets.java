@@ -21,6 +21,8 @@ public final class Assets {
 
     // IMMAGINI
     public static final BufferedImage BACKGROUND;
+    public static final BufferedImage CASLTE_FIGHT_BACKGROUND;
+    
     public static final BufferedImage GRASS_TILE;
     public static final BufferedImage WALL;
     public static final BufferedImage TREE;
@@ -28,6 +30,7 @@ public final class Assets {
     public static final BufferedImage BUSH_TRAMPLED;
     public static final BufferedImage BUILDINGS;
     public static final BufferedImage SHOP;
+    
     public static final BufferedImage ENEMY;
     public static final BufferedImage ENEMY_FIGHT;
     public static final BufferedImage BOSS1;
@@ -38,14 +41,14 @@ public final class Assets {
     public static final BufferedImage BOSS3_FIGHT;
     public static final BufferedImage BOSS4;
     public static final BufferedImage BOSS4_FIGHT;
+    public static final BufferedImage FINAL_BOSS;
+    public static final BufferedImage FINAL_BOSS_FIGHT;
+    
     public static final BufferedImage PLAYER_SHEET;
     public static final BufferedImage PLAYER_COMBAT;
     public static final BufferedImage ANCIENT_SCROLL;
     public static final BufferedImage GOLD;
-    public static final BufferedImage SWORD;
-    public static final BufferedImage ARMOR;
-    public static final BufferedImage CHAINMAIL;
-    public static final BufferedImage BF_SWORD;
+    
     public static final BufferedImage CASTLE;
     public static final BufferedImage PATH_TILE;
     public static final BufferedImage CASTLE_GATE;
@@ -57,8 +60,14 @@ public final class Assets {
     public static final BufferedImage CASTLE_COLUMN;
     public static final BufferedImage CASTLE_LEFT_WALL;
     public static final BufferedImage CASTLE_RIGHT_WALL;
+    
+    public static final BufferedImage CASTLE_INSIDE;
+    public static final BufferedImage CASTLE_FLOOR;
+    public static final BufferedImage CASTLE_INSIDE_WALL;
+    
     public static final BufferedImage COOLDOWN_ICON;
     public static final BufferedImage FENCE;
+    
     public static final BufferedImage SHOP_BACKGROUND;
     public static final BufferedImage SHOP_FRAME;
     public static final BufferedImage ITEM_FRAME;
@@ -66,12 +75,18 @@ public final class Assets {
     public static final BufferedImage WOOD_SIGN;
     public static final BufferedImage WOOD_CROSS;
     public static final BufferedImage BIG_WOOD_SIGN;
+    
+    public static final BufferedImage SWORD;
+    public static final BufferedImage ARMOR;
+    public static final BufferedImage CHAINMAIL;
+    public static final BufferedImage BF_SWORD;
     public static final BufferedImage WINTERS_APPROACH;
     public static final BufferedImage STORMRAZOR;
     public static final BufferedImage THORNMAIL;
     public static final BufferedImage BLACK_CLEAVER;
     public static final BufferedImage GARGOYLE_STONEPLATE;
     public static final BufferedImage INFINITY_EDGE;
+    
     public static final BufferedImage BUFF;
     public static final BufferedImage DEBUFF;
     public static final ImageIcon NORMAL_ATTACK;
@@ -86,6 +101,7 @@ public final class Assets {
             // CARICAMENTO IMMAGINI
 
             BACKGROUND = load("/Background.png");
+            CASLTE_FIGHT_BACKGROUND = load("/CastleFightBackground.png");
 
             BufferedImage grass = load("/Grass.png");
 
@@ -112,6 +128,9 @@ public final class Assets {
             
             BOSS4 = load("/Boss4.png");
             BOSS4_FIGHT = load("/Boss4Fight.png");
+            
+            FINAL_BOSS = load("/BossFinal.png");
+            FINAL_BOSS_FIGHT = load("/BossFinalFight.png");
 
             PLAYER_SHEET = load("/Player.png");
             PLAYER_COMBAT = PLAYER_SHEET.getSubimage(96, 0, 96, 96);
@@ -144,6 +163,10 @@ public final class Assets {
             CASTLE_RIGHT_WALL = CASTLE.getSubimage(223, 128, 23, 90);
             CASTLE_HEAD = CASTLE.getSubimage(199, 29, 16, 19);
             CASTLE_ROOF = CASTLE.getSubimage(92, 78, 41, 17);
+            
+            CASTLE_INSIDE = load("/Castle1.png");
+            CASTLE_FLOOR = CASTLE_INSIDE.getSubimage(736, 223, 32, 32);
+            CASTLE_INSIDE_WALL = CASTLE_INSIDE.getSubimage(784,272, 32, 32);
 
 
             COOLDOWN_ICON = load("/Cooldown.png");

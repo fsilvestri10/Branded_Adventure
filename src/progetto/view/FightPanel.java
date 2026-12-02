@@ -116,7 +116,9 @@ public class FightPanel extends JPanel {
         int h = getHeight();
 
         // disegno lo sfondo
-        g2.drawImage(Assets.BACKGROUND, 0, 0, w, h, null);
+        if(this.enemy.getId() != 4) g2.drawImage(Assets.BACKGROUND, 0, 0, w, h, null);
+        else g2.drawImage(Assets.CASLTE_FIGHT_BACKGROUND, 0, 0, w, h, null);
+        
 
         // disegno la barra dell'HUD
         g2.setColor(new Color(0, 0, 0, 128));
@@ -194,6 +196,9 @@ public class FightPanel extends JPanel {
                 break;
             case 3:
                 g2.drawImage(Assets.BOSS4_FIGHT, w / 2 - w / 4, h / 4, w / 2, h / 2, null);
+                break;
+            case 4:
+                g2.drawImage(Assets.FINAL_BOSS_FIGHT, w / 2 - w / 4, h / 4, w / 2, h / 2, null);
                 break;
             default:
                 g2.drawImage(Assets.ENEMY_FIGHT, w / 2 - w / 6, h / 4, w / 3, h / 2, null);

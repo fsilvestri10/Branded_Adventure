@@ -42,6 +42,12 @@ public class Enemy extends Character {
             case 3:
             	this.setSkill(SkillDatabase.getDebuff());
                 break;
+            case 4:
+            	this.setSkill(SkillDatabase.getHeal());
+            	this.setSkill(SkillDatabase.getSlash());
+            	this.setSkill(SkillDatabase.getBuff());
+            	this.setSkill(SkillDatabase.getDebuff());
+                break;
         }
     }
     
@@ -60,6 +66,18 @@ public class Enemy extends Character {
     		case 3:
     			target.debuff();
     			break;
+    		case 4:
+    			finalBossSkill(target);
+    			break;
+    	}
+    }
+    
+    private void finalBossSkill(Character target) {
+    	if(this.getStatus() <= 0) this.buff();
+    	else if(target.getStatus() > 0) target.debuff();
+    	else {
+    		if(this.RND.nextInt(0,2) == 0) target.takeDamage(SkillDatabase.getSlash().getPower());
+    		else this.heal(SkillDatabase.getHeal().getPower());
     	}
     }
     

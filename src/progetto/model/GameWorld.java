@@ -10,7 +10,7 @@ public class GameWorld extends Map {
     private static final int ROWS = 50;
 
     private Random rnd = new Random();
-    private int enemyId = 4;
+    private int enemyId = 5;
     // nemici massimi per zona
     private int enemyCountZone[]  = new int[4];
     

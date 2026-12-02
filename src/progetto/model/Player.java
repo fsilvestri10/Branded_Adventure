@@ -14,7 +14,7 @@ public class Player extends Character {
     }
 
     //Sposta il giocatore di (dx, dy) se non ci sono ostacoli.
-    public void move(int dx, int dy, GameWorld world) {
+    public void move(int dx, int dy, Map map) {
         this.moving = (dx != 0 || dy != 0);
 
         // la direzione serve alla view per scegliere lo sprite
@@ -25,13 +25,13 @@ public class Player extends Character {
 
         // controllo movimento asse x, se non ci sono ostacoli mi muovo
         Box nextX = new Box(this.tileWorldX + dx, this.tileWorldY, this.width, this.height);
-        world.trampleBushes(nextX);
-        if (!world.isBlocked(nextX, this)) this.tileWorldX += dx;
+        if(map instanceof GameWorld) ((GameWorld)map).trampleBushes(nextX);
+        if (!map.isBlocked(nextX, this)) this.tileWorldX += dx;
 
         // controllo movimento asse y, se non ci sono ostacoli mi muovo
         Box nextY = new Box(this.tileWorldX, this.tileWorldY + dy, this.width, this.height);
-        world.trampleBushes(nextY);
-        if (!world.isBlocked(nextY, this)) this.tileWorldY += dy;
+        if(map instanceof GameWorld) ((GameWorld)map).trampleBushes(nextY);
+        if (!map.isBlocked(nextY, this)) this.tileWorldY += dy;
     }
     
     // Usa l'abilità in posizione index

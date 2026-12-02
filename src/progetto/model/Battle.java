@@ -71,10 +71,13 @@ public class Battle {
     public void resolveEnemyAction() {
         if (this.state != State.ENEMY_TURN) return;
         // se non è un boss attacca normalmente
-        if(this.enemy.getId() > 3) {
+        if(this.enemy.getId() > 4) {
         	this.enemy.attack(this.player);
         } // altrimenti puo usare una skill
-        else {
+        else if (this.enemy.getId() == 4) {
+        	if(this.rnd.nextInt(0,11) < 6) this.enemy.useSkill(player);
+        	else this.enemy.attack(player);
+        } else {
         	if(this.rnd.nextInt(0,11) < 4) this.enemy.useSkill(player);
         	else this.enemy.attack(player);
         }

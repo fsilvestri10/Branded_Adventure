@@ -38,6 +38,8 @@ public class GameController {
     private final Player player;
     private final MapPanel mapPanel;
     private final AudioPlayer audio = new AudioPlayer();
+    private final Castle castle;
+    private final CastlePanel castlePanel;
 
     private boolean onMap = true;
 
@@ -47,6 +49,8 @@ public class GameController {
         this.world = world;
         this.player = player;
         this.mapPanel = mapPanel;
+        this.castle = new Castle(this.world.getTileSize(), player, 0, 0, null);
+        this.castlePanel = new CastlePanel(this.keys, this.castle, this.player);
     }
 
     /** Mostra la mappa e fa partire il ciclo di gioco. */
@@ -65,22 +69,31 @@ public class GameController {
         // controllo se è stato premuto un tasto per il movimento e agisco di conseguenza
         int dx = 0;
         int dy = 0;
+        Object near;
         if (this.keys.upPressed) dy -= Player.SPEED;
         if (this.keys.downPressed) dy += Player.SPEED;
         if (this.keys.leftPressed) dx -= Player.SPEED;
         if (this.keys.rightPressed) dx += Player.SPEED;
         	
-        this.player.move(dx, dy, this.world);
-        this.mapPanel.updateAnimation();
-        this.world.update();
+        // se siamo nel mondo
+        if(this.frame.getContentPane() instanceof MapPanel) {
+        	this.player.move(dx, dy, this.world);
+            this.mapPanel.updateAnimation();
+            this.world.update();
+            near = this.world.findEnemyInRange(this.player);
+        } else {
+        	this.player.move(dx, dy, this.castle);
+            this.castlePanel.updateAnimation();
+            near = this.castle.findEnemyInRange(this.player);
+            //this.castle.update();
+        }
 
-        if(this.keys.escPressed) {
+        if(this.keys.escPressed && this.frame.getContentPane() instanceof MapPanel) {
         	this.keys.escPressed = false;
         	onMenu();
         }
         
         // se c'è un oggetto a portata, la view mostra il suggerimento e con E si interagisce
-        Object near = this.world.findEnemyInRange(this.player);
         this.mapPanel.setFightHint(near != null);
         if(near == null) return;
         
@@ -91,22 +104,21 @@ public class GameController {
         	this.keys.ePressed = false;
             openShop((Shop)near);
         } else if(this.keys.ePressed && near instanceof CastleGate /*&& ((CastleGate)near).isOpen()*/) {
-        	System.out.println("ezeze");
         	this.keys.ePressed = false;
         	enterCastle((CastleGate)near);
         }
         
     }
     private void enterCastle(CastleGate gate) {
-    	this.onMap = false;
-    	CastlePanel castlePanel = new CastlePanel(this.keys, new Castle(this.world.getTileSize(), player, 0, 0, null), player);
-    	this.frame.showPanel(castlePanel);
+    	//this.onMap = false;
+    	this.player.move(-750, 200, this.world);
+    	this.frame.showPanel(this.castlePanel);
     }
 
     private void openShop(Shop shop) {
     	this.onMap = false;
     	ShopPanel shopPanel = new ShopPanel ();
-    	new ShopController(shopPanel, player, shop, this::onExitShop);
+    	new ShopController(shopPanel, this.player, shop, this::onExitShop);
     	
         this.audio.play("Shop");
     	this.frame.showPanel(shopPanel);
@@ -133,7 +145,7 @@ public class GameController {
      private void onMenu() {
     	 this.onMap = false;
     	 MenuPanel menuPanel = new MenuPanel();
-    	 menuPanel.setOnContinue(this::continueGame);
+    	 menuPanel.setOnContinue(() -> this.continueGame());
     	 menuPanel.setOnExit(() -> System.exit(0));
     	 this.frame.showPanel(menuPanel);
      }

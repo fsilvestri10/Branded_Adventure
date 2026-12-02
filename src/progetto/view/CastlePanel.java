@@ -1,6 +1,7 @@
 package progetto.view;
 
 import java.awt.Color;
+import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.event.KeyListener;
@@ -20,6 +21,7 @@ import progetto.model.Wall;
 import progetto.model.WorldObject;
 
 public class CastlePanel extends JPanel {
+	private static final long serialVersionUID = 1L;
 	private Player player;
 	private Castle castle;
 	private final Sprite playerSprite = new Sprite(Assets.PLAYER_SHEET);
@@ -37,15 +39,18 @@ public class CastlePanel extends JPanel {
 		super.paintComponent(g);
         Graphics2D g2 = (Graphics2D) g;
         drawTiles(g2);
-        
+        int cx = this.player.getX();
+        int cy = this.player.getY();
         // disegno gli oggetti
         for (WorldObject object : this.castle.getObjects()) {
             drawObject(g2, object);
         }
+        drawPlayer(g2, cx, cy);
+        drawBoss(g2);
 	}
 	
-	private void drawBoss() {
-		
+	private void drawBoss(Graphics2D g2) {
+		g2.drawImage(Assets.FINAL_BOSS.getSubimage(96, 0, 96, 96), this.castle.getFinalBoss().getX(), this.castle.getFinalBoss().getY(), this.castle.getFinalBoss().getWidth(), this.castle.getFinalBoss().getHeight(), null);
 	}
 	// disegno della mappa
     private void drawTiles(Graphics2D g2) {
@@ -53,20 +58,27 @@ public class CastlePanel extends JPanel {
         for (int x = 0; x < this.castle.getColumns(); x++) {
             for (int y = 0; y < this.castle.getRows(); y++) {
                 //if (this.world.isGrassTile(x, y)) g2.drawImage(Assets.GRASS_TILE, screenX, screenY, tileSize, tileSize, null);
-            	g2.drawImage(Assets.GRASS_TILE, x * tileSize, y * tileSize, tileSize, tileSize, null);
+            	g2.drawImage(Assets.CASTLE_FLOOR, x * tileSize, y * tileSize, tileSize, tileSize, null);
             }
         }
+    }
+    private void drawPlayer(Graphics2D g2, int cx, int cy) {
+        BufferedImage frame = this.playerSprite.getCurrentSprite(this.player.getDirection());
+        if (frame != null) g2.drawImage(frame, cx, cy, this.player.getWidth(), this.player.getHeight(), null);
+
+        g2.setFont(new Font("Britannic Bold", Font.BOLD, 15));
+        g2.drawString("[ LV. " + this.player.getLevel() + " ]", cx - 3, cy - 7);
     }
 	private void drawObject(Graphics2D g2, WorldObject o) {
         
         // disegno gli oggetti nella mappa
         if (o instanceof Wall) {
         	if (o.getX() == 0 || o.getX() == 50 * 49)
-        		g2.drawImage(Assets.CASTLE_HEAD,  o.getX(), o.getY(), o.getWidth(), o.getHeight(), null);
+        		g2.drawImage(Assets.CASTLE_INSIDE_WALL,  o.getX(), o.getY(), o.getWidth(), o.getHeight(), null);
         	else if (o.getY() == 50 * 49)
-        		g2.drawImage(Assets.CASTLE_ROOF,  o.getX(), o.getY(), o.getWidth() + 40, o.getHeight(), null);
+        		g2.drawImage(Assets.CASTLE_INSIDE_WALL,  o.getX(), o.getY(), o.getWidth() + 40, o.getHeight(), null);
         	else
-        		g2.drawImage(Assets.CASTLE_WALL,  o.getX(), o.getY(), o.getWidth(), o.getHeight() + 62, null);
+        		g2.drawImage(Assets.CASTLE_INSIDE_WALL,  o.getX(), o.getY(), o.getWidth(), o.getHeight(), null);
     		
         } else if(o instanceof CastleGate) {
         	g2.drawImage(Assets.CASTLE_GATE_SHADOW,  o.getX(), o.getY(), o.getWidth(), o.getHeight() + 12, null);
