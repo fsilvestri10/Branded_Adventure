@@ -1,7 +1,5 @@
 package progetto.model;
 
-import java.awt.image.BufferedImage;
-
 public class Item {
 	private ItemId id;
     private String name;

@@ -23,7 +23,7 @@ public class Castle extends Map{
                 }
             }
         }
-    	this.putObject(5, new Enemy(4, "King Boss", 100, 5, 9 * this.tileSize, 4*this.tileSize, this.tileSize*2, this.tileSize*2));
+    	this.putObject(5, new Enemy(4, "King Boss", 1, 5, 9 * this.tileSize, 4*this.tileSize, this.tileSize*2, this.tileSize*2));
     }
     public Enemy getFinalBoss() {
     	for(WorldObject o : this.objectHitbox) if(o instanceof Enemy ) return (Enemy)o;

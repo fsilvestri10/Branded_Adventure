@@ -1,6 +1,5 @@
 package progetto.model;
 
-import java.util.ArrayList;
 import java.util.Random;
 
  // il mondo di gioco (mappa, ostacoli, nemici)

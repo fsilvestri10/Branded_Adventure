@@ -1,10 +1,5 @@
 package progetto.view;
 
-import java.awt.Font;
-import java.awt.FontFormatException;
-import java.io.IOException;
-import java.io.InputStream;
-
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 

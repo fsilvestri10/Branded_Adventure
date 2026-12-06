@@ -76,7 +76,7 @@ public class Enemy extends Character {
     	if(this.getStatus() <= 0) this.buff();
     	else if(target.getStatus() > 0) target.debuff();
     	else {
-    		if(this.RND.nextInt(0,2) == 0) target.takeDamage(SkillDatabase.getSlash().getPower());
+    		if(Enemy.RND.nextInt(0,2) == 0) target.takeDamage(SkillDatabase.getSlash().getPower());
     		else this.heal(SkillDatabase.getHeal().getPower());
     	}
     }

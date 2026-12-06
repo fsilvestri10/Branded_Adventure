@@ -22,6 +22,9 @@ public final class Assets {
     // IMMAGINI
     public static final BufferedImage BACKGROUND;
     public static final BufferedImage CASLTE_FIGHT_BACKGROUND;
+    public static final BufferedImage GAME_WON_BACKGROUND;
+    public static final BufferedImage MENU_BACKGROUND;
+    public static final BufferedImage LOGO;
     
     public static final BufferedImage GRASS_TILE;
     public static final BufferedImage WALL;
@@ -64,6 +67,7 @@ public final class Assets {
     public static final BufferedImage CASTLE_INSIDE;
     public static final BufferedImage CASTLE_FLOOR;
     public static final BufferedImage CASTLE_INSIDE_WALL;
+    public static final BufferedImage THRONE;
     
     public static final BufferedImage COOLDOWN_ICON;
     public static final BufferedImage FENCE;
@@ -102,6 +106,9 @@ public final class Assets {
 
             BACKGROUND = load("/Background.png");
             CASLTE_FIGHT_BACKGROUND = load("/CastleFightBackground.png");
+            GAME_WON_BACKGROUND = load("/GameWonBackground.png");
+            MENU_BACKGROUND = load("/Menu.png");
+            LOGO = load("/Logo.png");
 
             BufferedImage grass = load("/Grass.png");
 
@@ -167,6 +174,7 @@ public final class Assets {
             CASTLE_INSIDE = load("/Castle1.png");
             CASTLE_FLOOR = CASTLE_INSIDE.getSubimage(736, 223, 32, 32);
             CASTLE_INSIDE_WALL = CASTLE_INSIDE.getSubimage(784,272, 32, 32);
+            THRONE = load("/Throne.png");
 
 
             COOLDOWN_ICON = load("/Cooldown.png");

@@ -9,14 +9,9 @@ import java.awt.image.BufferedImage;
 
 import javax.swing.JPanel;
 
-import progetto.model.Bush;
 import progetto.model.Castle;
 import progetto.model.CastleGate;
-import progetto.model.Enemy;
-import progetto.model.Fence;
 import progetto.model.Player;
-import progetto.model.Shop;
-import progetto.model.Tree;
 import progetto.model.Wall;
 import progetto.model.WorldObject;
 
@@ -41,11 +36,14 @@ public class CastlePanel extends JPanel {
         drawTiles(g2);
         int cx = this.player.getX();
         int cy = this.player.getY();
+        
+        g2.drawImage(Assets.THRONE, this.castle.getFinalBoss().getX()-25, this.castle.getFinalBoss().getY()-25, this.castle.getFinalBoss().getWidth()+50, this.castle.getFinalBoss().getHeight()+50, null);
         // disegno gli oggetti
         for (WorldObject object : this.castle.getObjects()) {
             drawObject(g2, object);
         }
         drawPlayer(g2, cx, cy);
+        drawHud(g2, cx, cy);
         drawBoss(g2);
 	}
 	

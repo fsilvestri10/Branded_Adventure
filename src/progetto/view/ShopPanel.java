@@ -125,14 +125,11 @@ public class ShopPanel extends JPanel {
 	    int y = 320;
 
 	    for (int i = 0; i < buyButtons.size(); i++) {
-
 	        if (i == buyButtons.size() / 2) {
 	            x = 180;
 	            y = 510;
 	        }
-
 	        setButton(buyButtons.get(i), x, y, 120, 60);
-
 	        x += 165;
 	    }
 	}

@@ -1,7 +1,6 @@
 package progetto.model;
 
 import progetto.model.Item.ItemId;
-import progetto.view.Assets;
 
 public class ItemDatabase {
 

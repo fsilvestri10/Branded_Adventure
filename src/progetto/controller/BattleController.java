@@ -15,12 +15,14 @@ public class BattleController {
     private final FightPanel panel;
     private final Runnable onWon;
     private final Runnable onLost;
+    public final Runnable onGameWon;
 
-    public BattleController(Battle battle, FightPanel panel, Runnable onBattleWon, Runnable onBattleLost) {
+    public BattleController(Battle battle, FightPanel panel, Runnable onBattleWon, Runnable onBattleLost, Runnable onGameWon) {
         this.battle = battle;
         this.panel = panel;
         this.onWon = onBattleWon;
         this.onLost = onBattleLost;
+        this.onGameWon = onGameWon;
 
         // se viene premuto attacco o un'abilità, il giocatore agisce (se è il suo turno)
         panel.setOnAttack(() -> {
@@ -42,8 +44,12 @@ public class BattleController {
         this.panel.refresh();
         // se ho vinto finisce la battaglia e lo comunico alla view
         if (this.battle.getState() == Battle.State.WON) {
-            this.battle.applyRewards();
-            this.onWon.run();
+        	if(this.battle.getEnemy().getId() == 4) this.onGameWon.run();
+        	else {
+        		this.battle.applyRewards();
+                this.onWon.run();
+        	}
+            
         } else {
             // se dopo aver agito il nemico è ancora vivo, allora agisce a sua volta
             this.panel.playAttackAnimation(false, ATTACK_TIME, this::enemyActs);

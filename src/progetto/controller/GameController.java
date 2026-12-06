@@ -1,7 +1,5 @@
 package progetto.controller;
 
-import java.util.Random;
-
 import javax.swing.Timer;
 
 import progetto.model.Battle;
@@ -16,8 +14,10 @@ import progetto.view.CastlePanel;
 import progetto.view.FightPanel;
 import progetto.view.GameFrame;
 import progetto.view.GameOverPanel;
+import progetto.view.GameWonPanel;
 import progetto.view.MapPanel;
 import progetto.view.MenuPanel;
+import progetto.view.MenuStartPanel;
 import progetto.view.ShopPanel;
 
 /**
@@ -40,8 +40,9 @@ public class GameController {
     private final AudioPlayer audio = new AudioPlayer();
     private final Castle castle;
     private final CastlePanel castlePanel;
+    private final MenuStartPanel menuStartPanel;
 
-    private boolean onMap = true;
+    private boolean onMap = false;
 
     public GameController(GameFrame frame, KeyHandler keys, GameWorld world, Player player, MapPanel mapPanel) {
         this.frame = frame;
@@ -51,11 +52,14 @@ public class GameController {
         this.mapPanel = mapPanel;
         this.castle = new Castle(this.world.getTileSize(), player, 0, 0, null);
         this.castlePanel = new CastlePanel(this.keys, this.castle, this.player);
+        this.menuStartPanel = new MenuStartPanel();
     }
 
     /** Mostra la mappa e fa partire il ciclo di gioco. */
     public void start() {
-        this.frame.showPanel(this.mapPanel);
+    	this.frame.showPanel(this.menuStartPanel);
+    	this.menuStartPanel.setOnContinue(() -> this.onStartGame());
+    	this.menuStartPanel.setOnExit(() -> System.exit(0));
         Timer timer = new Timer(TICK_MS, e -> update());
         timer.start();
     }
@@ -65,6 +69,7 @@ public class GameController {
         this.frame.getContentPane().repaint();
     }
 
+    // entro qui solo se sono nella mappa
     private void updateMap() {
         // controllo se è stato premuto un tasto per il movimento e agisco di conseguenza
         int dx = 0;
@@ -75,19 +80,23 @@ public class GameController {
         if (this.keys.leftPressed) dx -= Player.SPEED;
         if (this.keys.rightPressed) dx += Player.SPEED;
         	
-        // se siamo nel mondo
-        if(this.frame.getContentPane() instanceof MapPanel) {
+        // facciamo muovere il player
+        if(this.frame.getContentPane() instanceof MapPanel) {// se siamo nel mondo
         	this.player.move(dx, dy, this.world);
             this.mapPanel.updateAnimation();
             this.world.update();
             near = this.world.findEnemyInRange(this.player);
-        } else {
+        } else { // se siamo nel castello
         	this.player.move(dx, dy, this.castle);
             this.castlePanel.updateAnimation();
             near = this.castle.findEnemyInRange(this.player);
-            //this.castle.update();
         }
-
+        //onGameWon();
+        if(this.frame.getContentPane() instanceof MapPanel && this.world.getGate().isOpen()) {
+        	this.mapPanel.setCastleHint(true);
+        }
+        
+        // premere esc per mettere in pausa
         if(this.keys.escPressed && this.frame.getContentPane() instanceof MapPanel) {
         	this.keys.escPressed = false;
         	onMenu();
@@ -103,14 +112,13 @@ public class GameController {
         } else if(this.keys.ePressed && near instanceof Shop) {
         	this.keys.ePressed = false;
             openShop((Shop)near);
-        } else if(this.keys.ePressed && near instanceof CastleGate /*&& ((CastleGate)near).isOpen()*/) {
+        } else if(this.keys.ePressed && near instanceof CastleGate && ((CastleGate)near).isOpen()) {
         	this.keys.ePressed = false;
         	enterCastle((CastleGate)near);
         }
         
     }
     private void enterCastle(CastleGate gate) {
-    	//this.onMap = false;
     	this.player.move(-750, 200, this.world);
     	this.frame.showPanel(this.castlePanel);
     }
@@ -124,50 +132,63 @@ public class GameController {
     	this.frame.showPanel(shopPanel);
     }
     
-     private void startBattle(Enemy enemy) {
-        this.onMap = false;
-        this.world.removeEnemy(enemy);
+    private void startBattle(Enemy enemy) {
+    	this.onMap = false;
+    	 if(enemy.getId() != 4) this.world.removeEnemy(enemy);
 
-        Battle battle = new Battle(this.player, enemy);
-        FightPanel fightPanel = new FightPanel(battle);
-        new BattleController(battle, fightPanel, this::onBattleWon, this::onBattleLost);
+    	 Battle battle = new Battle(this.player, enemy);
+    	 FightPanel fightPanel = new FightPanel(battle);
+    	 new BattleController(battle, fightPanel, this::onBattleWon, this::onBattleLost, this::onGameWon);
 
-        this.audio.play("Normal_fight");
-        this.frame.showPanel(fightPanel);
+    	 this.audio.play("Normal_fight");
+    	 this.frame.showPanel(fightPanel);
     }
-     
-     private void onExitShop() {
+    private void onStartGame() {
+    	this.onMap = true;
+   	 	this.frame.showPanel(this.mapPanel);
+   	 	
+    }
+    private void onExitShop() {
     	 this.onMap = true;
     	 this.frame.showPanel(this.mapPanel);
     	 this.audio.stop();
-     }
+    }
 
-     private void onMenu() {
+	private void onMenu() {
     	 this.onMap = false;
     	 MenuPanel menuPanel = new MenuPanel();
     	 menuPanel.setOnContinue(() -> this.continueGame());
     	 menuPanel.setOnExit(() -> System.exit(0));
     	 this.frame.showPanel(menuPanel);
-     }
-     private void continueGame() {
+    }
+    private void continueGame() {
     	 this.onMap = true;
     	 this.frame.showPanel(this.mapPanel);
-     }
+    }
+    private void onGameWon() {
+    	this.onMap = false;
+    	this.audio.stop();
+    	
+    	GameWonPanel gameWonPanel = new GameWonPanel();
+    	gameWonPanel.setOnExit(() -> System.exit(0));
+    	this.frame.showPanel(gameWonPanel);
+    }
      // vittoria: ferma la musica e torna alla mappa
-     private void onBattleWon() {
+    private void onBattleWon() {
     	 this.audio.stop();
     	 this.onMap = true;
+    	 
     	 this.frame.showPanel(this.mapPanel);
-     }
+    }
 
      // sconfitta: ferma la musica e passa alla schermata di game over
-     private void onBattleLost() {
-    	 this.audio.stop();
-    	 GameOverPanel gameOverPanel = new GameOverPanel();
-    	 gameOverPanel.setOnRetry(this::retry);
-    	 gameOverPanel.setOnExit(() -> System.exit(0));
-    	 this.frame.showPanel(gameOverPanel);
-     }
+    private void onBattleLost() {
+    	this.audio.stop();
+    	GameOverPanel gameOverPanel = new GameOverPanel();
+    	gameOverPanel.setOnRetry(this::retry);
+    	gameOverPanel.setOnExit(() -> System.exit(0));
+    	this.frame.showPanel(gameOverPanel);
+    }
 
      // "Riprova": il mondo e il giocatore ripartono da capo
      private void retry() {
