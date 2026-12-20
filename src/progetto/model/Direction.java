@@ -1,6 +1,6 @@
 package progetto.model;
 
-/** MODEL: direzione verso cui guarda il giocatore (l'ordine coincide con i vecchi numeri 0..3). */
+// MODEL: direzione verso cui guarda il giocatore
 public enum Direction {
     UP,
     DOWN,

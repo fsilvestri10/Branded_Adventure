@@ -1,6 +1,6 @@
 package progetto.model;
 
-/** MODEL: qualunque cosa abbia una posizione nel mondo (muri, alberi, cespugli, personaggi). */
+// MODEL: qualunque cosa abbia una posizione nel mondo (muri, alberi, cespugli, personaggi)
 public abstract class WorldObject {
 
     protected int tileWorldX, tileWorldY;

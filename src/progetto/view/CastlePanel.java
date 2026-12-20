@@ -4,7 +4,6 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
-import java.awt.event.KeyListener;
 import java.awt.image.BufferedImage;
 
 import javax.swing.JPanel;
@@ -20,15 +19,20 @@ public class CastlePanel extends JPanel {
 	private Player player;
 	private Castle castle;
 	private final Sprite playerSprite = new Sprite(Assets.PLAYER_SHEET);
+	private boolean fightHint = false;
 	
-	public CastlePanel(KeyListener keys, Castle castle, Player player) {
-        // permette al pannello di ricevere l'input da tastiera
+	public CastlePanel(Castle castle, Player player) {
+        // permette al pannello di ricevere l'input da tastiera (il listener lo collega il controller)
         this.setFocusable(true);
-        this.addKeyListener(keys);
         this.castle = castle;
         this.player = player;
     }
 	
+	// mostra o nasconde la scritta "E per interagire"
+	public void setFightHint(boolean fightHint) {
+		this.fightHint = fightHint;
+	}
+
 	@Override
 	public void paintComponent(Graphics g) {
 		super.paintComponent(g);
@@ -61,8 +65,17 @@ public class CastlePanel extends JPanel {
         }
     }
     private void drawPlayer(Graphics2D g2, int cx, int cy) {
+    	// disegno il player
         BufferedImage frame = this.playerSprite.getCurrentSprite(this.player.getDirection());
         if (frame != null) g2.drawImage(frame, cx, cy, this.player.getWidth(), this.player.getHeight(), null);
+
+        if (this.fightHint) {
+            Color previous = g2.getColor();
+            g2.setColor(Color.WHITE); // il pavimento del castello è scuro
+            g2.setFont(new Font("Britannic Bold", Font.BOLD, 15));
+            g2.drawString("E per interagire", cx - 25, cy + 60);
+            g2.setColor(previous);
+        }
 
         g2.setFont(new Font("Britannic Bold", Font.BOLD, 15));
         g2.drawString("[ LV. " + this.player.getLevel() + " ]", cx - 3, cy - 7);
@@ -80,15 +93,13 @@ public class CastlePanel extends JPanel {
     		
         } else if(o instanceof CastleGate) {
         	g2.drawImage(Assets.CASTLE_GATE_SHADOW,  o.getX(), o.getY(), o.getWidth(), o.getHeight() + 12, null);
-        	//if(this.world.getGate().isOpen()) g2.drawImage(Assets.CASTLE_OPENED_GATE, screenX - 6, screenY - 6, o.getWidth() + 6, o.getHeight() + 12, null);
-        	//else g2.drawImage(Assets.CASTLE_GATE, screenX - 6, screenY - 6, o.getWidth() + 12, o.getHeight() + 12, null);
         }
     }
 	// aggiorna animazione di movimento del player
     public void updateAnimation() {
         this.playerSprite.update(this.player.isMoving());
     }
- // disegna hud del player
+    // disegna hud del player
     private void drawHud(Graphics2D g2, int cx, int cy) {
         g2.setColor(new Color(0, 0, 0, 128));
         g2.fillRect(0, 600, 200, 200);

@@ -24,6 +24,13 @@ public class Skill {
     public void resetCooldown() {
     	this.cooldown = this.totalCooldown;
     }
+    public void clearCooldown() {
+    	this.cooldown = 0;
+    }
+    // il giocatore impara una copia dell'abilità del boss, non la stessa istanza
+    public Skill copy() {
+    	return new Skill(this.name, this.type, this.power, this.totalCooldown);
+    }
     public String getName() {
         return this.name;
     }

@@ -4,7 +4,6 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
-import java.awt.event.KeyListener;
 import java.awt.image.BufferedImage;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -14,6 +13,7 @@ import javax.swing.JPanel;
 import progetto.model.Bush;
 import progetto.model.CastleGate;
 import progetto.model.Enemy;
+import progetto.model.EnemyType;
 import progetto.model.Fence;
 import progetto.model.GameWorld;
 import progetto.model.Player;
@@ -22,7 +22,7 @@ import progetto.model.Tree;
 import progetto.model.Wall;
 import progetto.model.WorldObject;
 
-// la mappa. Legge il model e lo disegna
+// la mappa, legge il model e lo disegna
 public class MapPanel extends JPanel {
 
 	private static final long serialVersionUID = 1L;
@@ -34,21 +34,20 @@ public class MapPanel extends JPanel {
 	private boolean castleHint = false;
 	private final Map<Enemy, Sprite> enemySprites = new WeakHashMap<>();
 
-	public MapPanel(KeyListener keys, GameWorld world, Player player) {
-		// permette al pannello di ricevere l'input da tastiera
+	public MapPanel(GameWorld world, Player player) {
+		// permette al pannello di ricevere l'input da tastiera dal controller
 		this.setFocusable(true);
-		this.addKeyListener(keys);
 
 		this.world = world;
 		this.player = player;
 	}
 
-	// Mostra o nasconde la scritta "E per combattere"
+	// mostra o nasconde la scritta "E per combattere"
 	public void setFightHint(boolean fightHint) {
 		this.fightHint = fightHint;
 	}
 
-	// Mostra o nasconde la scritta ""
+	// mostra o nasconde la scritta sull'apertura del cancello del castello
 	public void setCastleHint(boolean castleHint) {
 		this.castleHint = castleHint;
 	}
@@ -60,8 +59,7 @@ public class MapPanel extends JPanel {
 		int cx = getWidth() / 2;
 		int cy = getHeight() / 2;
 
-		// controllo se il player si trova vicino ai bordi della mappa, in caso fermo la
-		// telecamera
+		// controllo se il player si trova vicino ai bordi della mappa, in caso fermo la telecamera
 		if (cx > this.player.getX())
 			cx = this.player.getX();
 		if (cy > this.player.getY())
@@ -96,7 +94,7 @@ public class MapPanel extends JPanel {
 
 				// salto le caselle fuori dallo schermo
 				if (screenX + tileSize < 0 || screenX > getWidth() || screenY + tileSize < 0 || screenY > getHeight())
-					;
+					continue;
 
 				// posiziono l'erba nella mappa
 				if (this.world.isGrassTile(x, y))
@@ -105,8 +103,8 @@ public class MapPanel extends JPanel {
 				if (this.world.isPathTile(x, y))
 					g2.drawImage(Assets.PATH_TILE, screenX, screenY, tileSize, tileSize, null);
 
-				// if(x == 20 && y == 10) g2.drawImage(Assets.CASTLE_GATE, screenX, screenY,
-				// tileSize, tileSize, null);
+				if (this.world.isShopTile(x, y))
+					g2.drawImage(Assets.GRASS_SHOP_TILE, screenX, screenY, tileSize, tileSize, null);
 			}
 		}
 	}
@@ -137,6 +135,8 @@ public class MapPanel extends JPanel {
 			g2.drawImage(Assets.SHOP, screenX - 6, screenY - 6, o.getWidth() + 12, o.getHeight() + 12, null);
 		} else if (o instanceof CastleGate) {
 			g2.drawImage(Assets.CASTLE_GATE_SHADOW, screenX, screenY - 6, o.getWidth(), o.getHeight() + 12, null);
+			g2.drawImage(Assets.BANNER, screenX - 50, screenY, 50, 80, null);
+			g2.drawImage(Assets.BANNER, screenX + 100, screenY, 50, 80, null);
 			if (this.world.getGate().isOpen())
 				g2.drawImage(Assets.CASTLE_OPENED_GATE, screenX - 6, screenY - 6, o.getWidth() + 6, o.getHeight() + 12,
 						null);
@@ -174,32 +174,25 @@ public class MapPanel extends JPanel {
 	// disegna boss
 	private void drawBoss(Enemy enemy, Graphics2D g2, int screenX, int screenY) {
 		BufferedImage sheet = null;
-		boolean direction = true;
-		switch (enemy.getId()) {
-		case 0:
+		EnemyType type = enemy.getType();
+		switch (type) {
+		case BOSS_1:
 			sheet = Assets.BOSS1;
-			direction = false;
 			break;
-		case 1:
+		case BOSS_2:
 			sheet = Assets.BOSS2;
 			break;
-		case 2:
+		case BOSS_3:
 			sheet = Assets.BOSS3;
 			break;
-		case 3:
+		case BOSS_4:
 			sheet = Assets.BOSS4;
-			direction = false;
 			break;
 		default:
 			sheet = Assets.ENEMY;
 			break;
 		}
-		if (direction)
-			g2.drawImage(sheet.getSubimage(96, 96, 96, 96), screenX - 6, screenY - 6, enemy.getWidth() + 12,
-					enemy.getHeight() + 12, null);
-		else
-			g2.drawImage(sheet.getSubimage(96, 192, 96, 96), screenX - 6, screenY - 6, enemy.getWidth() + 12,
-					enemy.getHeight() + 12, null);
+		g2.drawImage(sheet.getSubimage(96, 0, 96, 96), screenX - 6, screenY - 6, enemy.getWidth() + 12, enemy.getHeight() + 12, null);
 	}
 
 	// il giocatore sta sempre al centro dello schermo
@@ -216,7 +209,6 @@ public class MapPanel extends JPanel {
 			g2.setFont(new Font("Britannic Bold", Font.BOLD, 25));
 			g2.setColor(Color.BLACK);
 			g2.drawString("Senti il rumore di un cancello che si apre...", 275, 100);
-			this.castleHint = false;
 		}
 		g2.setFont(new Font("Britannic Bold", Font.BOLD, 15));
 		g2.drawString("[ LV. " + this.player.getLevel() + " ]", cx - 3, cy - 7);
@@ -225,7 +217,7 @@ public class MapPanel extends JPanel {
 	// disegna hud del player
 	private void drawHud(Graphics2D g2, int cx, int cy) {
 		g2.setColor(new Color(0, 0, 0, 128));
-		g2.fillRect(0, 600, 200, 200);
+		g2.fillRect(0, 600, 250, 200);
 		g2.setColor(Color.YELLOW);
 		g2.setFont(Assets.PIXEL_FONT.deriveFont(48f));
 		g2.drawImage(Assets.GOLD, 0, 730, 30, 30, null);

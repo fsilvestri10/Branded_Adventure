@@ -1,23 +1,26 @@
 package progetto.controller;
 
+import java.util.function.Consumer;
+
 import progetto.model.Battle;
+import progetto.model.Enemy;
 import progetto.view.FightPanel;
 
-/**
-- CONTROLLER: collega i pulsanti di FightPanel alla Battle (model) e scandisce i turni.
-- Le regole (danni, vittoria, sconfitta) stanno in Battle: qui si decide solo quando applicarle.
- */
+/*
+	CONTROLLER: collega i pulsanti di FightPanel alla Battle (model) e scandisce i turni.
+	le regole (danni, vittoria, sconfitta) stanno in Battle: qui si decide solo quando applicarle.
+*/
 public class BattleController {
 
-    private static final int ATTACK_TIME = 1; // millisecondi tra un'azione e l'altra
+    private static final int ATTACK_TIME = 370; // millisecondi tra un'azione e l'altra
 
     private final Battle battle;
     private final FightPanel panel;
-    private final Runnable onWon;
+    private final Consumer<Enemy> onWon;
     private final Runnable onLost;
-    public final Runnable onGameWon;
+    private final Runnable onGameWon;
 
-    public BattleController(Battle battle, FightPanel panel, Runnable onBattleWon, Runnable onBattleLost, Runnable onGameWon) {
+    public BattleController(Battle battle, FightPanel panel, Consumer<Enemy> onBattleWon, Runnable onBattleLost, Runnable onGameWon) {
         this.battle = battle;
         this.panel = panel;
         this.onWon = onBattleWon;
@@ -44,10 +47,10 @@ public class BattleController {
         this.panel.refresh();
         // se ho vinto finisce la battaglia e lo comunico alla view
         if (this.battle.getState() == Battle.State.WON) {
-        	if(this.battle.getEnemy().getId() == 4) this.onGameWon.run();
+        	if(this.battle.isFinalBattle()) this.onGameWon.run();
         	else {
         		this.battle.applyRewards();
-                this.onWon.run();
+                this.onWon.accept(this.battle.getEnemy());
         	}
             
         } else {

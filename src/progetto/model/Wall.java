@@ -1,6 +1,6 @@
 package progetto.model;
 
-/** MODEL: muro (ostacolo fisso). */
+// MODEL: muro 
 public class Wall extends WorldObject {
 
     public Wall(int tileWorldX, int tileWorldY, int width, int height) {

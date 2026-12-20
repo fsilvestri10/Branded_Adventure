@@ -2,6 +2,7 @@ package progetto.model;
 
 import progetto.model.Item.ItemId;
 
+// database contenente tutte le informazioni e i valori degli oggetti equipaggiabili del gioco
 public class ItemDatabase {
 
     public static Item getSword() {

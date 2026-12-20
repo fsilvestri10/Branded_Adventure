@@ -2,12 +2,12 @@ package progetto.controller;
 
 import java.awt.EventQueue;
 
-import progetto.model.GameWorld;
-import progetto.model.Player;
+import progetto.model.Game;
+import progetto.view.CastlePanel;
 import progetto.view.GameFrame;
 import progetto.view.MapPanel;
 
-/** Punto di avvio: crea model, view e controller e li collega. Nessuna logica di gioco. */
+// Punto di avvio: crea model, view e controller e li collega.
 public class Main {
 
     public static void main(String[] args) {
@@ -16,16 +16,16 @@ public class Main {
                 int tileSize = 50;
 
                 // MODEL
-                Player player = new Player("ez", 1000000, 1, GameController.SPAWN_TILE_X * tileSize, GameController.SPAWN_TILE_Y * tileSize, tileSize, tileSize);
-                GameWorld world = new GameWorld(tileSize, player);
-                
-                // VIEW e input
-                KeyHandler keys = new KeyHandler();
-                GameFrame frame = new GameFrame();
-                MapPanel mapPanel = new MapPanel(keys, world, player);
+                Game game = new Game(tileSize);
 
-                // CONTROLLER
-                GameController controller = new GameController(frame, keys, world, player, mapPanel);
+                // VIEW
+                GameFrame frame = new GameFrame();
+                MapPanel mapPanel = new MapPanel(game.getWorld(), game.getPlayer());
+                CastlePanel castlePanel = new CastlePanel(game.getCastle(), game.getPlayer());
+
+                // CONTROLLER (anche l'input da tastiera)
+                KeyHandler keys = new KeyHandler();
+                GameController controller = new GameController(frame, keys, game, mapPanel, castlePanel);
 
                 frame.setResizable(false);
                 frame.setVisible(true);

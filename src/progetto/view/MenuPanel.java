@@ -21,7 +21,7 @@ public class MenuPanel extends JPanel {
 
     public MenuPanel() {
         this.setBackground(new Color(0,0,0,128));
-        // i pulsanti vengono posizionati a mano in paintComponent
+
         this.setLayout(null);
 
         styleButton(continueButton);

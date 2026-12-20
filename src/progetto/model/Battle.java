@@ -1,12 +1,10 @@
 package progetto.model;
 
-import java.util.Random;
-
-/**
- * MODEL: lo scontro a turni tra giocatore e nemico.
- * Contiene turni, stato e ricompense; non sa nulla di pulsanti, timer o schermate.
- * Il controller chiama i metodi nell'ordine giusto, la view legge solo stato e messaggio.
- */
+/*
+	MODEL: lo scontro a turni tra giocatore e nemico.
+	contiene turni, stato e ricompense;
+	il controller chiama i metodi nell'ordine giusto, la view legge solo stato e messaggio.
+*/
 public class Battle {
 
     public enum State {
@@ -16,90 +14,99 @@ public class Battle {
         WON,
         LOST
     }
-    private Random rnd = new Random();
     private final Player player;
     private final Enemy enemy;
     private State state = State.PLAYER_TURN;
-    private String message = "È il tuo turno, scegli un'azione!";
+    // cosa è appena successo: la view lo trasforma nel testo da mostrare
+    public enum Message {
+        PLAYER_TURN,       // tocca al giocatore
+        PLAYER_ATTACKS,    // il giocatore attacca
+        PLAYER_USES_SKILL, // il giocatore usa un'abilità
+        ENEMY_ATTACKS,     // tocca al nemico
+        ENEMY_USED_SKILL   // il nemico ha usato un'abilità
+    }
+    private Message message = Message.PLAYER_TURN;
+    private Skill lastEnemySkill = null;
     private int pendingSkill = -1; // -1 = attacco normale, altrimenti indice dell'abilità
 
     public Battle(Player player, Enemy enemy) {
         this.player = player;
         this.enemy = enemy;
+        // ogni battaglia parte da zero: niente buff/debuff o cooldown rimasti dallo scontro precedente
+        this.player.prepareForBattle();
+        this.enemy.prepareForBattle();
     }
 
-    // Il giocatore sceglie di attaccare. False se non è il suo turno. 
+    // il giocatore sceglie di attaccare, false se non è il suo turno. 
     public boolean playerAttack() {
         if (this.state != State.PLAYER_TURN) return false;
         this.state = State.PLAYER_ACTING;
-        this.message = "Il giocatore attacca!";
+        this.message = Message.PLAYER_ATTACKS;
         this.pendingSkill = -1;
         return true;
     }
 
-    // Il giocatore sceglie di usare un'abilità. False se non è il suo turno o l'abilità non esiste.
+    // il giocatore sceglie di usare un'abilità, false se non è il suo turno o l'abilità non esiste.
     public boolean playerSkill(int index) {
         if (this.state != State.PLAYER_TURN) return false;
         if (index < 0 || index >= this.player.getSkills().size()) return false;
         if (this.player.getSkills().get(index).getCooldown() > 0) return false;
         this.player.getSkills().get(index).resetCooldown();
         this.state = State.PLAYER_ACTING;
-        this.message = "Il giocatore usa un'abilità!";
+        this.message = Message.PLAYER_USES_SKILL;
         this.pendingSkill = index;
         return true;
     }
 
-    // Applica l'azione scelta dal giocatore. Se il nemico è ancora vivo, tocca a lui
+    // applica l'azione scelta dal giocatore, se il nemico è ancora vivo, tocca a lui
     public void resolvePlayerAction() {
         if (this.state != State.PLAYER_ACTING) return;
         if (this.pendingSkill < 0) this.player.attack(this.enemy);
         else this.player.useSkill(this.pendingSkill, this.enemy);
         
-        for(int i = 0; i < this.player.getSkills().size(); i++) {
-        	if(this.player.getSkills().get(i).getCooldown() > 0) this.player.getSkills().get(i).decreaseCooldown();
-        }
-        
+        this.player.decreaseCooldowns();
+
+
         if (this.enemy.isDead()) {
             this.state = State.WON;
             return;
         }
-        this.message = "Il nemico attacca!";
+        this.message = Message.ENEMY_ATTACKS;
         this.state = State.ENEMY_TURN;
     }
 
-    // Il nemico attacca. Se il giocatore è ancora vivo torna il suo turno
+    // il nemico attacca, se il giocatore è ancora vivo torna il suo turno
     public void resolveEnemyAction() {
         if (this.state != State.ENEMY_TURN) return;
-        // se non è un boss attacca normalmente
-        if(this.enemy.getId() > 4) {
-        	this.enemy.attack(this.player);
-        } // altrimenti puo usare una skill
-        else if (this.enemy.getId() == 4) {
-        	if(this.rnd.nextInt(0,11) < 6) this.enemy.useSkill(player);
-        	else this.enemy.attack(player);
-        } else {
-        	if(this.rnd.nextInt(0,11) < 4) this.enemy.useSkill(player);
-        	else this.enemy.attack(player);
-        }
+        // i nemici normali attaccano, i boss a volte usano le loro abilità
+        Skill used = this.enemy.act(this.player);
 
         if (this.player.isDead()) {
             this.state = State.LOST;
             return;
         }
-        this.message = "È il tuo turno, scegli un'azione!";
+        this.lastEnemySkill = used;
+        this.message = (used != null) ? Message.ENEMY_USED_SKILL : Message.PLAYER_TURN;
         this.state = State.PLAYER_TURN;
     }
 
-    // Ricompense per la vittoria, chiamata quando lo stato è WON
+    // ricompense per la vittoria, chiamata quando lo stato è WON
     public void applyRewards() {
+    	int lvlBonus = Balance.LEVELS_PER_ENEMY;
         if (this.enemy.isBoss() && !this.enemy.getSkills().isEmpty()) {
             // se il nemico sconfitto è un boss, il giocatore riceve la relativa skill
             this.player.learnSkill(this.enemy.getSkills().get(0));
+            lvlBonus = Balance.LEVELS_PER_BOSS;
         }
         // il giocatore riceve le ricompense dopo aver vinto
-        this.player.giveExp(this.enemy.getExp());
+        this.player.giveExp(lvlBonus);
         this.player.giveGold(this.enemy.getGold());
-        this.player.heal(this.player.getTotalHP() / 4);
+        this.player.heal(this.player.getTotalHP());
+    }
+
+    // true se si sta combattendo contro il boss finale (la vittoria conclude il gioco)
+    public boolean isFinalBattle() {
+        return this.enemy.isFinalBoss();
     }
 
     public Player getPlayer() {
@@ -114,7 +121,12 @@ public class Battle {
         return this.state;
     }
 
-    public String getMessage() {
+    public Message getMessage() {
         return this.message;
+    }
+
+    // ultima abilità usata dal nemico (null se nell'ultimo turno ha attaccato)
+    public Skill getLastEnemySkill() {
+        return this.lastEnemySkill;
     }
 }

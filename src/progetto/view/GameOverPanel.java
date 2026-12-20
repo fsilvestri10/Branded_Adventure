@@ -8,7 +8,7 @@ import java.awt.Graphics2D;
 import javax.swing.JButton;
 import javax.swing.JPanel;
 
-/** VIEW: schermata di game over. Non decide cosa succede ai click: avvisa il controller. */
+// VIEW: schermata di game over
 public class GameOverPanel extends JPanel {
 
     private static final long serialVersionUID = 1L;
@@ -21,7 +21,7 @@ public class GameOverPanel extends JPanel {
 
     public GameOverPanel() {
         this.setBackground(Color.BLACK);
-        // i pulsanti vengono posizionati a mano in paintComponent
+
         this.setLayout(null);
 
         styleButton(retryButton);

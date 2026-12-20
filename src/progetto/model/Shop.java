@@ -2,12 +2,12 @@ package progetto.model;
 
 import java.util.ArrayList;
 
-public class Shop extends WorldObject{
+public class Shop extends WorldObject implements Interactable {
 	
 	private ArrayList<Item> items;
 	private Box interactRange;
 	
-	public Shop(int tileWorldX, int tileWorldY, int width, int height, Player player) {
+	public Shop(int tileWorldX, int tileWorldY, int width, int height) {
 		super(tileWorldX, tileWorldY, width, height);
 		this.items = new ArrayList<>();
 		this.interactRange = new Box(this.tileWorldX - 10, this.tileWorldY - 10, this.width + 20, this.height + 20);

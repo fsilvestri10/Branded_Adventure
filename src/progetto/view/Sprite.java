@@ -44,7 +44,7 @@ public class Sprite {
         }
     }
 
-    // Fa avanzare l'animazione se il giocatore cammina, altrimenti mostra il frame fermo
+    // fa avanzare l'animazione se il giocatore cammina, altrimenti mostra il frame fermo
     public void update(boolean moving) {
         if (moving) {
             this.spriteCounter++;

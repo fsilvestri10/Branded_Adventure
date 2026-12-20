@@ -3,7 +3,7 @@ package progetto.view;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 
-//la finestra del gioco
+// la finestra del gioco
 public class GameFrame extends JFrame {
 
     private static final long serialVersionUID = 1L;
@@ -13,7 +13,7 @@ public class GameFrame extends JFrame {
         setBounds(400, 150, 1000, 800);
     }
 
-    // Sostituisce la schermata corrente
+    // sostituisce la schermata corrente
     public void showPanel(JPanel panel) {
         setContentPane(panel);
         revalidate();

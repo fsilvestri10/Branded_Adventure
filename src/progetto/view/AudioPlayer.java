@@ -12,7 +12,7 @@ public class AudioPlayer {
 
     private Clip clip;
 
-    // Fa partire la traccia presa dalla cartella resources
+    // fa partire la traccia presa dalla cartella resources
     public void play(String track) {
         this.stop();
         try {

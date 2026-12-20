@@ -1,6 +1,6 @@
 package progetto.model;
 
-/** MODEL: albero (ostacolo fisso). */
+// MODEL: albero
 public class Tree extends WorldObject {
 
     public Tree(int tileWorldX, int tileWorldY, int width, int height) {

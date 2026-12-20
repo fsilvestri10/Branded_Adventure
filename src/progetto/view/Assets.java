@@ -27,6 +27,7 @@ public final class Assets {
     public static final BufferedImage LOGO;
     
     public static final BufferedImage GRASS_TILE;
+    public static final BufferedImage GRASS_SHOP_TILE;
     public static final BufferedImage WALL;
     public static final BufferedImage TREE;
     public static final BufferedImage BUSH;
@@ -63,6 +64,7 @@ public final class Assets {
     public static final BufferedImage CASTLE_COLUMN;
     public static final BufferedImage CASTLE_LEFT_WALL;
     public static final BufferedImage CASTLE_RIGHT_WALL;
+    public static final BufferedImage BANNER;
     
     public static final BufferedImage CASTLE_INSIDE;
     public static final BufferedImage CASTLE_FLOOR;
@@ -113,6 +115,7 @@ public final class Assets {
             BufferedImage grass = load("/Grass.png");
 
             GRASS_TILE = grass.getSubimage(32, 96, 16, 16);
+            GRASS_SHOP_TILE = grass.getSubimage(32, 32, 16, 16);
 
             // Il cespuglio sta nello stesso sprite sheet dell'erba
             BUSH = grass.getSubimage(160 + 96, 176, 16, 16);
@@ -170,6 +173,7 @@ public final class Assets {
             CASTLE_RIGHT_WALL = CASTLE.getSubimage(223, 128, 23, 90);
             CASTLE_HEAD = CASTLE.getSubimage(199, 29, 16, 19);
             CASTLE_ROOF = CASTLE.getSubimage(92, 78, 41, 17);
+            BANNER = CASTLE.getSubimage(224, 230, 30, 72);
             
             CASTLE_INSIDE = load("/Castle1.png");
             CASTLE_FLOOR = CASTLE_INSIDE.getSubimage(736, 223, 32, 32);
@@ -240,6 +244,7 @@ public final class Assets {
         }
     }
     
+ // METODO PER CARICARE LE ANIMAZIONI
     private static ImageIcon loadGif(String path) throws IOException {
         URL url = Assets.class.getResource(path);
 

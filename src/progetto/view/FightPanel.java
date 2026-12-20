@@ -15,13 +15,13 @@ import javax.swing.Timer;
 
 import progetto.model.Battle;
 import progetto.model.Enemy;
+import progetto.model.EnemyType;
 import progetto.model.Player;
 
-/**
-- la schermata di combattimento.
-- Mostra lo stato della battaglia (HP, messaggio) leggendolo dal model; quando l'utente
-- preme un pulsante avvisa il controller tramite i callback, senza decidere nulla.
- */
+/*
+	la schermata di combattimento.
+	mostra lo stato della battaglia (HP, messaggio) leggendolo dal model
+*/
 public class FightPanel extends JPanel {
 
     private static final long serialVersionUID = 1L;
@@ -38,7 +38,7 @@ public class FightPanel extends JPanel {
     private Runnable onAttack;
     private IntConsumer onSkill;
 
-    // campi per la gestione della GIF di attacco
+    // campi per la gestione dell'animazione di attacco
     private Image currentEffect = null;
     private boolean effectOnEnemy = true;
     private Timer animationTimer;
@@ -116,7 +116,7 @@ public class FightPanel extends JPanel {
         int h = getHeight();
 
         // disegno lo sfondo
-        if(this.enemy.getId() != 4) g2.drawImage(Assets.BACKGROUND, 0, 0, w, h, null);
+        if(this.enemy.getType() != EnemyType.FINAL_BOSS) g2.drawImage(Assets.BACKGROUND, 0, 0, w, h, null);
         else g2.drawImage(Assets.CASLTE_FIGHT_BACKGROUND, 0, 0, w, h, null);
         
 
@@ -184,20 +184,20 @@ public class FightPanel extends JPanel {
     }
 
     private void drawEnemyBattle(Graphics2D g2, int w, int h) {
-        switch(enemy.getId()) {
-            case 0:
+        switch(this.enemy.getType()) {
+            case BOSS_1:
                 g2.drawImage(Assets.BOSS1_FIGHT, w / 2 - w / 6, h / 4, w / 3, h / 2, null);
                 break;
-            case 1:
+            case BOSS_2:
                 g2.drawImage(Assets.BOSS2_FIGHT, w / 2 - w / 4, h / 4, w / 2, h / 2, null);
                 break;
-            case 2:
+            case BOSS_3:
                 g2.drawImage(Assets.BOSS3_FIGHT, w / 2 - w / 4, h / 4, w / 2, h / 2, null);
                 break;
-            case 3:
+            case BOSS_4:
                 g2.drawImage(Assets.BOSS4_FIGHT, w / 2 - w / 4, h / 4, w / 2, h / 2, null);
                 break;
-            case 4:
+            case FINAL_BOSS:
                 g2.drawImage(Assets.FINAL_BOSS_FIGHT, w / 2 - w / 4, h / 4, w / 2, h / 2, null);
                 break;
             default:
@@ -229,7 +229,24 @@ public class FightPanel extends JPanel {
         g2.fillRect(0, 0, w, h / 12);
         g2.setFont(new Font("Arial", Font.BOLD, 25));
         g2.setColor(Color.WHITE);
-        g2.drawString(this.battle.getMessage(), 20, h / 20);
+        g2.drawString(this.messageText(), 20, h / 20);
+    }
+
+    // trasforma il messaggio del model nel testo mostrato a schermo
+    private String messageText() {
+        switch (this.battle.getMessage()) {
+            case PLAYER_ATTACKS:
+                return "Il giocatore attacca!";
+            case PLAYER_USES_SKILL:
+                return "Il giocatore usa un'abilità!";
+            case ENEMY_ATTACKS:
+                return "Il nemico attacca!";
+            case ENEMY_USED_SKILL:
+                return "Il nemico ha usato " + this.battle.getLastEnemySkill().getName() + "! Tocca a te.";
+            case PLAYER_TURN:
+            default:
+                return "È il tuo turno, scegli un'azione!";
+        }
     }
 
     // funzione per mostrare correttamente i Button

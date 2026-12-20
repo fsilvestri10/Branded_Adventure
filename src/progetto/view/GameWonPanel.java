@@ -16,7 +16,6 @@ public class GameWonPanel extends JPanel{
 
     public GameWonPanel() {
         
-        // i pulsanti vengono posizionati a mano in paintComponent
         this.setLayout(null);
 
         styleButton(exitButton);
@@ -54,7 +53,6 @@ public class GameWonPanel extends JPanel{
     }
 
     private void styleButton(JButton button) {
-        //button.setBackground(Color.GRAY);
     	button.setOpaque(false);
         button.setContentAreaFilled(false);
         button.setBorderPainted(false);

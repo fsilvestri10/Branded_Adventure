@@ -4,6 +4,7 @@ import progetto.model.Player;
 import progetto.model.Shop;
 import progetto.view.ShopPanel;
 
+//CONTROLLER: gestisce gli acquisti del player
 public class ShopController {
 	
 	private Runnable onExit;

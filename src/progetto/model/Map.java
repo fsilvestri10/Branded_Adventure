@@ -5,6 +5,18 @@ import java.util.ArrayList;
 // classe astratta in comune per la mappa del mondo e il castello
 public abstract class Map {
 
+    // tipi di casella salvati nella matrice map
+    public static final int TILE_GRASS = 0;
+    public static final int TILE_WALL = 1;
+    public static final int TILE_TREE = 2;
+    public static final int TILE_ENEMY = 3;
+    public static final int TILE_BUSH = 4;
+    public static final int TILE_BOSS = 5;
+    public static final int TILE_SHOP = 6;
+    public static final int TILE_PATH = 7;        // anche la casella del cancello del castello
+    public static final int TILE_FENCE = 8;       // anche la casella del cancello aperto
+    public static final int TILE_SHOP_AREA = 9;
+
 	protected int tileSize;
     protected int[][] map;
     protected Player player;
@@ -24,7 +36,7 @@ public abstract class Map {
 	
 	// funzione usata per mettere tutti gli oggetti
     protected boolean putObject(int objectNum, WorldObject object) {
-        if (this.map[object.getX() / this.tileSize][object.getY() / this.tileSize] == 0) {
+        if (this.map[object.getX() / this.tileSize][object.getY() / this.tileSize] == TILE_GRASS || object instanceof Shop) {
             this.map[object.getX() / this.tileSize][object.getY() / this.tileSize] = objectNum;
             this.objectHitbox.add(object);
             return true;
@@ -32,7 +44,7 @@ public abstract class Map {
             return false;
         }
     }
-    // True se nel rettangolo c'è un ostacolo
+    // true se nel rettangolo c'è un ostacolo
     public boolean isBlocked(Box area, Character self) {
         for (WorldObject object : this.objectHitbox) {
             if (object == self) continue;
@@ -41,16 +53,12 @@ public abstract class Map {
         return false;
     }
 
-    // ritorna il nemico a portata di combattimento rispetto al giocatore, oppure null
-    public Object findEnemyInRange(Player player) {
-        Object found = null;
+    // ritorna l'oggetto (nemico, negozio o cancello) con cui il giocatore può interagire, oppure null
+    public Interactable findInteractable(Player player) {
+        Interactable found = null;
         for (WorldObject object : this.objectHitbox) {
-            if (object instanceof Enemy && ((Enemy) object).getInteractRange().intersects(player.getHitbox())) {
-                found = (Enemy) object;
-            } else if(object instanceof Shop && ((Shop) object).getInteractRange().intersects(player.getHitbox())) {
-            	found = (Shop) object;
-            } else if(object instanceof CastleGate && ((CastleGate) object).getInteractRange().intersects(player.getHitbox())) {
-            	found = (CastleGate) object;
+            if (object instanceof Interactable && ((Interactable) object).getInteractRange().intersects(player.getHitbox())) {
+                found = (Interactable) object;
             }
         }
         return found;

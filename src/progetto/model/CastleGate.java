@@ -1,6 +1,6 @@
 package progetto.model;
 
-public class CastleGate extends WorldObject {
+public class CastleGate extends WorldObject implements Interactable {
 	
 	private boolean open = false;
 	private Box interactRange;

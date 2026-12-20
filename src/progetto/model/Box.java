@@ -1,9 +1,8 @@
 package progetto.model;
 
-/**
- * MODEL: rettangolo nel mondo di gioco (posizione e dimensioni in pixel).
- * Sostituisce Rectangle, così il model non dipende da nessuna libreria grafica.
- */
+
+// MODEL: rettangolo hitbox nel mondo di gioco (posizione e dimensioni in pixel).
+
 public class Box {
     private final int x, y, width, height;
 

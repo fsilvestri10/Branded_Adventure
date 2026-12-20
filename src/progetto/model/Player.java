@@ -5,15 +5,13 @@ public class Player extends Character {
     // velocità in pixel per ogni aggiornamento (il controller la usa per calcolare dx e dy)
     public static final int SPEED = 10;
 
-    private int exp;
     private int gold;
 
-    public Player(String name, int totalHP, int level, int tileWorldX, int tileWorldY, int width, int height) {
-        super(name, totalHP, level, tileWorldX, tileWorldY, width, height, Direction.DOWN);
-        
+    public Player(String name, int level, int tileWorldX, int tileWorldY, int width, int height) {
+        super(name, Balance.playerHP(level), Balance.playerStrength(level), level, tileWorldX, tileWorldY, width, height, Direction.DOWN);
     }
 
-    //Sposta il giocatore di (dx, dy) se non ci sono ostacoli.
+    // sposta il giocatore di (dx, dy) se non ci sono ostacoli.
     public void move(int dx, int dy, Map map) {
         this.moving = (dx != 0 || dy != 0);
 
@@ -34,61 +32,42 @@ public class Player extends Character {
         if (!map.isBlocked(nextY, this)) this.tileWorldY += dy;
     }
     
-    // Usa l'abilità in posizione index
+    // usa l'abilità in posizione index (la validità dell'indice è controllata da Battle)
     public void useSkill(int index, Enemy enemy) {
-        //if (index < 0 || index >= this.getSkills().size()) return;
-        Skill skill = this.getSkills().get(index);
-        switch (skill.getType()) {
-            case HEAL:
-                this.heal(skill.getPower());
-                break;
-            case DAMAGE:
-                this.slash(skill.getPower(), enemy);
-                break;
-            case BUFF:
-            	this.buff();
-            	break;
-            case DEBUFF:
-            	enemy.debuff();
-            	break;
-            default:
-                break;
-        }
+        this.applySkill(this.getSkills().get(index), enemy);
     }
 
+    // impara una copia dell'abilità, se non la conosce già
     public void learnSkill(Skill skill) {
-        this.setSkill(skill);
+        for (Skill known : this.getSkills()) {
+            if (known.getType() == skill.getType()) return;
+        }
+        this.setSkill(skill.copy());
     }
 
-    public void giveExp(int expBonus) {
-        this.exp += expBonus;
-        // salita di livello: servono livello*20 punti esperienza
-        while (this.exp >= this.expToNextLevel()) {
-            this.exp -= this.expToNextLevel();
-            this.levelUp();
-            this.updateStrength();
-        }
+    // sale di lvlBonus livelli
+    public void giveExp(int lvlBonus) {
+    	for(int i = 0; i < lvlBonus; i++) this.levelUp(Balance.PLAYER_HP_PER_LEVEL, Balance.PLAYER_STR_PER_LEVEL);
     }
 
     public void giveGold(int goldBonus) {
         this.gold += goldBonus;
     }
 
-    public int expToNextLevel() {
-        return this.getLevel() * 20;
+    // sposta il giocatore direttamente in (x, y), per esempio entrando nel castello
+    public void placeAt(int x, int y) {
+        this.tileWorldX = x;
+        this.tileWorldY = y;
+        this.moving = false;
     }
 
-    // Dopo un game over il giocatore riparte da (x, y) con la vita al massimo
+    // dopo un game over il giocatore riparte da (x, y) con la vita al massimo
     public void respawn(int x, int y) {
         this.tileWorldX = x;
         this.tileWorldY = y;
         this.moving = false;
         this.direction = Direction.DOWN;
         this.heal(this.getTotalHP());
-    }
-
-    public int getExp() {
-        return this.exp;
     }
 
     public int getGold() {
